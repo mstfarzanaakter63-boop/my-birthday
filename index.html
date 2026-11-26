@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Surprise</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #ff416c, #ff4b2b);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      padding: 15px;
+      overflow-x: hidden;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 24px;
+      padding: 28px 22px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+    .card.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    h1, h2 { margin-bottom: 12px; }
+    p { font-size: 15px; line-height: 1.6; margin-bottom: 20px; opacity: 0.95; }
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      outline: none;
+      color: #333;
+    }
+    .btn {
+      background: #fff;
+      color: #ff416c;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+    .btn:hover { transform: scale(1.03); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+    .balloons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+    .balloon {
+      background: rgba(255,255,255,0.25);
+      padding: 22px 10px;
+      border-radius: 18px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+      border: 1px dashed rgba(255,255,255,0.6);
+    }
+    .balloon.popped { background: #fff; color: #ff416c; border-style: solid; }
+    .cake { font-size: 70px; cursor: pointer; margin: 15px 0; transition: transform 0.3s; display: inline-block; }
+    .cake:hover { transform: scale(1.1); }
+    .letter-box {
+      background: #fff;
+      color: #333;
+      padding: 20px;
+      border-radius: 16px;
+      text-align: left;
+      margin-bottom: 20px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .error { color: #ffe082; font-size: 13px; margin-bottom: 10px; min-height: 18px; }
+  </style>
+</head>
+<body>
+
+  <!-- Step 1: PIN Lock -->
+  <div class="card active" id="step1">
+    <h2>🎁 A Birthday Surprise</h2>
+    <p>সারপ্রাইজটি দেখতে গোপন পিন নম্বর দাও (হিন্ট: 2803)</p>
+    <input type="password" id="pinInput" placeholder="Enter PIN" maxlength="6" />
+    <div class="error" id="pinError"></div>
+    <button class="btn" onclick="checkPin()">Unlock Surprise</button>
+  </div>
+
+  <!-- Step 2: Gift Intro -->
+  <div class="card" id="step2">
+    <div style="font-size: 60px; margin-bottom: 10px;">🎉</div>
+    <h1>Happy Birthday!</h1>
+    <p>তোমার জন্য ছোট্ট একটা সারপ্রাইজ সাজিয়েছি। ধাপে ধাপে এগিয়ে যাও!</p>
+    <button class="btn" onclick="goStep(3)">Continue →</button>
+  </div>
+
+  <!-- Step 3: Pop 4 Balloons -->
+  <div class="card" id="step3">
+    <h2>🎈 Pop All 4 Balloons</h2>
+    <p>প্রতিটা বেলুনে ট্যাপ করে ভেতরের কথাগুলো দেখো</p>
+    <div class="balloons">
+      <div class="balloon" onclick="popBalloon(this, 'You make every day brighter ✨')">Balloon 1</div>
+      <div class="balloon" onclick="popBalloon(this, 'You bring so much joy 💖')">Balloon 2</div>
+      <div class="balloon" onclick="popBalloon(this, 'You make life more special 🌟')">Balloon 3</div>
+      <div class="balloon" onclick="popBalloon(this, 'Always stay happy & blessed 🌸')">Balloon 4</div>
+    </div>
+    <button class="btn" id="balloonNext" onclick="goStep(4)" style="display:none;">Next →</button>
+  </div>
+
+  <!-- Step 4: Blow the Candle -->
+  <div class="card" id="step4">
+    <h2>🎂 Make a Wish!</h2>
+    <p id="cakeText">মোমবাতি নেভাতে কেকের ওপর ট্যাপ করো</p>
+    <div class="cake" id="cakeIcon" onclick="blowCandle()">🎂</div>
+    <button class="btn" id="cakeNext" onclick="goStep(5)" style="display:none;">Read My Letter →</button>
+  </div>
+
+  <!-- Step 5: Birthday Letter -->
+  <div class="card" id="step5">
+    <h2>💌 From My Heart</h2>
+    <div class="letter-box">
+      <p style="margin-bottom:10px; color:#ff416c; font-weight:bold;">Happy Birthday!</p>
+      <p style="margin-bottom:10px;">আজকের দিনটা তোমার জন্য অনেক আনন্দের আর সুন্দর হোক। তোমার হাসি আর ভালোবাসা সবসময় এমনই থাকুক।</p>
+      <p style="margin-bottom:0; font-weight:bold;">Lots of love & best wishes ❤️</p>
+    </div>
+    <button class="btn" onclick="goStep(2)">Replay Surprise ↺</button>
+  </div>
+
+  <script>
+    let poppedCount = 0;
+
+    function checkPin() {
+      const val = document.getElementById('pinInput').value.trim();
+      const err = document.getElementById('pinError');
+      if (val === '28
+
